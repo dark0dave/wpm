@@ -18,11 +18,11 @@ jobs:
           - os: darwin
             arch: arm64
             suffix: ''
-            vm: macos-latest
+            vm: ubuntu-24.04-arm
           - os: darwin
             arch: amd64
             suffix: ''
-            vm: macos-15-intel
+            vm: ubuntu-latest
           - os: linux
             arch: arm64
             suffix: ''
@@ -46,7 +46,7 @@ jobs:
         shell: sh
       - name: build
         run: |
-          go build -x -o . ./...
+          GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -x -o . ./...
         shell: sh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
