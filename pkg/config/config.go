@@ -18,15 +18,25 @@ const (
 type Config struct{}
 
 func resolveConfigFilePath() (string, error) {
-	configPath := os.Getenv("XDG_CONFIG_HOME")
-	if configPath == "" {
-		home, err := os.UserHomeDir()
+	home := os.Getenv("XDG_CONFIG_HOME")
+	if home == "" {
+		var err error
+		home, err = os.UserHomeDir()
 		if err != nil {
 			return "", err
 		}
-		configPath = filepath.Join(home, ".config")
 	}
-	configPath = filepath.Join(filepath.Clean(configPath), "wpm")
+	root, err := os.OpenRoot(home)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
+	configPath := filepath.Join(home, ".config", "wpm")
+	if _, err := root.Lstat(configPath); os.IsNotExist(err) {
+		if err := root.MkdirAll(configPath, os.ModeDir); err != nil {
+			return "", err
+		}
+	}
 	return filepath.Join(configPath, DefaultConfigFile), nil
 }
 
